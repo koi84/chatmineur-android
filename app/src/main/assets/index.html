@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f4e9">
+<title>Chat'mineur — Jouer</title>
+<meta name="description" content="Un démineur félin : découvre toutes les cases sans réveiller les chats.">
+<link rel="stylesheet" href="style.css">
+<script src="engine.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Chat'mineur, accueil"><span class="brand-mark">🐾</span> chat<span>’mineur</span><i>.</i></a>
+    <div class="top-actions"><button class="plain" id="sound" aria-label="Activer le son" title="Son" aria-pressed="false">🔇</button><button class="plain help" id="help"><span>?</span> Comment jouer</button></div>
+  </div>
+</header>
+<main>
+<section class="intro">
+  <div><p class="eyebrow"><span>✦</span> Le démineur tout doux</p><h1>Chut, les chats<br> <em>font la sieste.</em></h1><p>Découvre les cases sans réveiller les petits félins cachés !</p></div>
+  <div class="cat-scene" aria-hidden="true">
+     <span class="zzz">z<span>z</span>z</span><span class="star s1">✦</span><span class="star s2">✧</span><span class="star s3">✦</span>
+     <div class="pillow"></div><div class="tail"></div><div class="cat-body"></div><div class="cat-head"><i class="ear left"></i><i class="ear right"></i><i class="stripe one"></i><i class="stripe two"></i><i class="stripe three"></i><i class="eye left"></i><i class="eye right"></i><i class="blush left"></i><i class="blush right"></i><i class="nose"></i><i class="mouth">ω</i></div><div class="foot"></div><div class="foot front"></div>
+  </div>
+</section>
+<section class="game-layout">
+  <aside class="side">
+    <div class="panel difficulty">
+      <h2>Choisis ton niveau</h2>
+      <div class="levels" role="group" aria-label="Difficulté">
+       <button class="level selected" data-level="easy" aria-pressed="true"><span class="level-icon mint">🐱</span><span><b>Chaton</b><small>Facile · 9 × 9</small></span><i></i></button>
+       <button class="level" data-level="medium" aria-pressed="false"><span class="level-icon yellow">🐈</span><span><b>Matou</b><small>Moyen · 12 × 12</small></span><i></i></button>
+       <button class="level" data-level="hard" aria-pressed="false"><span class="level-icon pink">🐈‍⬛</span><span><b>Félin expert</b><small>Difficile · 16 × 16</small></span><i></i></button>
+       <button class="level" data-level="infinite" aria-pressed="false"><span class="level-icon lavender" aria-hidden="true">∞</span><span><b>Infini</b><small>Grilles sans fin</small></span><i></i></button>
+      </div>
+    </div>
+    <div class="panel record"><div class="record-icon">🏆</div><div><h2 id="record-title">Meilleur temps</h2><strong id="best">—</strong><small id="best-label">Niveau Chaton</small></div></div>
+    <div class="tip"><span>💡</span><div><b>Astuce de matou</b><p>Le premier clic est toujours sans danger. Repère les chats grâce aux chiffres !</p></div></div>
+  </aside>
+  <section class="panel play" aria-label="Partie de démineur">
+    <div class="game-title"><div><h2>Le jardin des chats</h2><p id="subtitle">81 cases · 10 chats cachés</p></div><button id="restart" class="restart" title="Nouvelle partie"><span aria-hidden="true">↻</span> Nouvelle partie</button></div>
+    <div id="run-info" class="run-info" hidden><span>∞ <strong id="stage">Grille 1</strong></span><span id="streak">0 grille réussie</span></div>
+    <div class="metrics">
+      <div class="metric"><span class="metric-icon">🐾</span><div><small>Chats à repérer</small><strong id="remaining">10</strong></div></div>
+      <div class="mascot" id="mascot" aria-hidden="true">😺</div>
+      <div class="metric timer"><span class="metric-icon">◷</span><div><small>Chrono</small><strong id="time">00:00</strong></div></div>
+    </div>
+    <div class="board-shell">
+      <div id="board" class="board" role="group" aria-label="Grille de jeu"></div>
+      <div id="result" class="result" hidden><div class="result-box"><div id="result-icon" class="result-icon"></div><h2 id="result-title"></h2><p id="result-text"></p><button id="again" class="primary">Rejouer</button><p id="countdown" class="countdown" hidden></p><button id="see-board" class="see-board">Voir la grille</button></div></div>
+    </div>
+    <div class="progress-row"><span>Cases découvertes</span><div class="progress"><div id="progress"></div></div><b id="percent">0 %</b></div>
+    <div class="controls"><div class="modes" role="group" aria-label="Mode de jeu"><button id="reveal" class="mode active" aria-pressed="true">🐾 Découvrir</button><button id="flag" class="mode" aria-pressed="false">🚩 Marquer</button></div><p id="status" role="status" aria-live="polite">À toi de jouer !</p></div>
+  </section>
+</section>
+<footer>Fait pour les amoureux des chats <span>♥</span> <span class="separator">·</span> Clic droit ou appui long pour marquer une case.</footer>
+</main>
+<dialog id="instructions"><form method="dialog"><button class="close" value="close" aria-label="Fermer">×</button></form><span class="dialog-icon">🐾</span><h2>Comment jouer ?</h2><p>Le but est de découvrir toutes les cases sans réveiller les chats cachés.</p><ul><li><b>Découvre</b> une case en cliquant dessus. Le premier clic est sans danger.</li><li>Les <b>chiffres</b> indiquent le nombre de chats dans les 8 cases voisines.</li><li>Place un <b>marqueur 🚩</b> sur une case suspecte avec le clic droit, un appui long ou le mode Marquer.</li><li>Si le nombre de marqueurs voisins correspond au chiffre, clique sur le chiffre pour découvrir les autres voisins.</li><li>Découvre toutes les cases sans chat pour gagner !</li><li><b>Mode Infini :</b> chaque victoire lance une nouvelle grille, progressivement plus difficile. En cas d’erreur, ta série prend fin. Essaie de battre ton record !</li></ul><form method="dialog"><button class="primary">C’est parti !</button></form></dialog>
+</body>
+</html>
