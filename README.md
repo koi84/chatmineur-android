@@ -1,6 +1,6 @@
 # 🐾 Chat’mineur pour Android
 
-Un démineur félin autonome, en français. Quatre modes : Chaton, Matou, Félin expert et Infini. Le jeu, les sons et les meilleurs scores sont locaux. Aucun serveur, compte, ni accès Internet n'est nécessaire pour jouer.
+Un démineur félin autonome, en français. Quatre modes : Chaton, Matou, Félin expert et Infini. Le jeu, la playlist chill, le miaulement de défaite et les meilleurs scores sont locaux. Le bouton 🔊 coupe ou réactive la musique et les effets. Aucun serveur, compte, ni accès Internet n'est nécessaire pour jouer.
 
 ## Produire l'APK avec GitHub
 

@@ -1,8 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const levels={easy:{name:'Chaton',size:9,mines:10},medium:{name:'Matou',size:12,mines:25},hard:{name:'Félin expert',size:16,mines:50},infinite:{name:'Infini'}};
-let level='easy',game,mode='reveal',started=0,ended=0,timer=null,sound=false,audioCtx=null,hold=null,suppressClick=false,stage=1,streak=0,advanceTimer=null,advanceCountdown=null;
+let level='easy',game,mode='reveal',started=0,ended=0,timer=null,sound=true,hold=null,suppressClick=false,stage=1,streak=0,advanceTimer=null,advanceCountdown=null;
 const board=$('board');
+const audio=new ChatAudio(true);
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('chatmineur:'+key))??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem('chatmineur:'+key,JSON.stringify(value))}catch{}}
 function format(seconds){return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
@@ -22,7 +23,7 @@ function nextStage(){
 }
 function selectMode(next){mode=next;for(const m of ['reveal','flag']){$(m).classList.toggle('active',m===next);$(m).setAttribute('aria-pressed',String(m===next))}}
 function newGame(continuing=false){
-  stopAdvance();if(continuing!==true){stage=1;streak=0}
+  audio.reset();stopAdvance();if(continuing!==true){stage=1;streak=0}
   clearInterval(timer);clearTimeout(hold);hold=null;started=0;ended=0;suppressClick=false;
   const infinite=level==='infinite',config=infinite?MineGame.infiniteConfig(stage):levels[level];
   game=new MineGame(config.size,config.mines);
@@ -50,21 +51,22 @@ function render(){
   $('remaining').textContent=game.mines-game.flags;$('progress').style.width=pct+'%';$('percent').textContent=pct+' %';
 }
 function tone(type){
-  if(!sound)return;
-  try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume().catch(()=>{});let now=audioCtx.currentTime;const notes=type==='win'?[392,494,587,784]:type==='lost'?[440,330,220]:type==='flag'?[620]:[480,580];notes.forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.09);g.gain.exponentialRampToValueAtTime(.06,now+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.14);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.09);o.stop(now+i*.09+.15)})}catch{}
+  if(!sound||!audio.ctx||!audio.foreground)return;
+  try{const audioCtx=audio.ctx;let now=audioCtx.currentTime;const notes=type==='win'?[392,494,587,784]:type==='lost'?[440,330,220]:type==='flag'?[620]:[480,580];notes.forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.09);g.gain.exponentialRampToValueAtTime(.022,now+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.14);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.09);o.stop(now+i*.09+.15)})}catch{}
 }
 function act(i,action){
-  const before=game.state;
+  audio.unlock();const before=game.state;
   const changed=action==='flag'?game.mark(i):game.reveal(i);
   if(!changed)return;
   if(before==='ready'&&game.state!=='ready'&&!started){started=Date.now();timer=setInterval(clock,250)}
   render();
   if(game.state==='won'||game.state==='lost'){finish();return}
+  audio.setPlaying(game.state==='playing');
   if(action==='flag'){$('status').textContent=game.cells[i].flag?'Un chat se cache peut-être ici…':'Marqueur retiré.';tone('flag')}
   else{$('status').textContent='Continue comme ça !';tone('reveal')}
 }
 function finish(){
-  ended=Date.now();clearInterval(timer);clock();const win=game.state==='won';let record=false;
+  audio.setPlaying(false);ended=Date.now();clearInterval(timer);clock();const win=game.state==='won';let record=false;
   if(level==='infinite'){
     if(win){
       streak++;$('streak').textContent=gridCount(streak);
@@ -74,7 +76,7 @@ function finish(){
   $('mascot').textContent=win?'😻':'🙀';$('result-icon').textContent=win?'😻':'🙀';
   $('result-title').textContent=win?'Chat alors, bravo !':'Oh miaou !';
   $('result-text').textContent=win?'Tous les chats dorment paisiblement. Temps : '+format(seconds())+(record?' · Nouveau record !':'')+'.':'Tu as réveillé un petit chat. Essaie encore, tu vas y arriver !';
-  $('status').textContent=win?'Partie gagnée !':'Partie terminée.';tone(win?'win':'lost');$('result').hidden=false;
+  $('status').textContent=win?'Partie gagnée !':'Partie terminée.';if(win)tone('win');else audio.loss();$('result').hidden=false;
   if(level==='infinite'){
     if(win){
       $('result-title').textContent='Grille '+stage+' réussie !';
@@ -101,5 +103,9 @@ board.addEventListener('keydown',e=>{let b=cellFrom(e);if(!b)return;const i=Numb
 document.querySelectorAll('.level').forEach(button=>button.addEventListener('click',()=>{if(level===button.dataset.level)return;level=button.dataset.level;document.querySelectorAll('.level').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button))});newGame()}));
 $('reveal').onclick=()=>selectMode('reveal');$('flag').onclick=()=>selectMode('flag');$('restart').onclick=()=>newGame();$('again').onclick=()=>{if(level==='infinite'&&game.state==='won')nextStage();else newGame()};$('see-board').onclick=()=>{$('result').hidden=true;$('restart').focus()};
 $('help').onclick=()=>$('instructions').showModal();$('instructions').addEventListener('click',e=>{if(e.target===$('instructions')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
-sound=read('sound',false);function soundUI(){$('sound').textContent=sound?'🔊':'🔇';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Désactiver le son':'Activer le son')}
-$('sound').onclick=()=>{sound=!sound;write('sound',sound);soundUI();if(sound)tone('reveal')};soundUI();newGame();
+sound=read('sound-v2',true);audio.enabled=sound;function soundUI(){$('sound').textContent=sound?'🔊':'🔇';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Désactiver le son':'Activer le son')}
+$('sound').onclick=()=>{sound=!sound;write('sound-v2',sound);audio.setEnabled(sound);soundUI()};soundUI();newGame();
+
+document.addEventListener('visibilitychange',()=>audio.setForeground(!document.hidden));
+window.chatmineurAudioPause=()=>audio.setForeground(false);
+window.chatmineurAudioResume=()=>audio.setForeground(!document.hidden);

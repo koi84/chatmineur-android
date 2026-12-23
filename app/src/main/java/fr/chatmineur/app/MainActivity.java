@@ -39,10 +39,10 @@ public final class MainActivity extends Activity {
                 String url=request.getUrl().toString();
                 if (url.startsWith(ORIGIN+"/assets/")) {
                     String name=request.getUrl().getLastPathSegment();
-                    if(name!=null && (name.equals("index.html") || name.equals("style.css") || name.equals("engine.js") || name.equals("game.js"))) {
-                        String mime=name.endsWith(".html")?"text/html":name.endsWith(".css")?"text/css":"application/javascript";
+                    if(name!=null && (name.equals("index.html") || name.equals("style.css") || name.equals("engine.js") || name.equals("game.js") || name.equals("sound.js") || name.equals("cat-loss.mp3") || name.equals("chill-1.mp3") || name.equals("chill-2.mp3"))) {
+                        String mime=name.endsWith(".html")?"text/html":name.endsWith(".css")?"text/css":name.endsWith(".mp3")?"audio/mpeg":"application/javascript";
                         try {
-                            return new WebResourceResponse(mime,"UTF-8",getAssets().open(name));
+                            return new WebResourceResponse(mime,name.endsWith(".mp3")?null:"UTF-8",getAssets().open(name));
                         } catch(IOException ignored) { }
                     }
                 }
@@ -60,6 +60,20 @@ public final class MainActivity extends Activity {
             web.requestApplyInsets();
         }
         web.loadUrl(HOME);
+    }
+    @Override protected void onPause() {
+        if (web != null) {
+            web.evaluateJavascript("window.chatmineurAudioPause && window.chatmineurAudioPause()",null);
+            web.onPause();
+        }
+        super.onPause();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.onResume();
+            web.evaluateJavascript("window.chatmineurAudioResume && window.chatmineurAudioResume()",null);
+        }
     }
     @Override protected void onDestroy() {
         if (web != null) { web.stopLoading(); web.destroy(); web=null; }

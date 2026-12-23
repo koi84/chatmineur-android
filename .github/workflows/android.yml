@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/engine.test.cjs
+      - run: node --test tests/*.test.cjs
       - run: gradle --no-daemon assembleDebug
       - name: Préparer le fichier APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Chatmineur.apk
