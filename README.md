@@ -33,3 +33,10 @@ node --test tests/engine.test.cjs
 ```
 
 Les tests JavaScript vérifient les trois niveaux, 100 grilles du mode Infini et les conditions de défaite. La compilation et le test sur un appareil Android restent à effectuer.
+
+## À faire
+
+- Possibilité de zoomer la partie "avec scroll sur souris ou avec les doigts"
+- Ajouter une version anglaise
+- Regarder jeu pour que sa dépasse pas la limite
+- Un système de pièce lors d'une partie remportée avec une boutique
